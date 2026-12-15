@@ -83,3 +83,24 @@ test('불러오기 실패는 패널에 보인다', async ($, on) => {
   expect((await ui.find({ type: 'Text', text: /실패/ }))?.text).toMatch(/gh 인증 필요/)
   await ui.unmount()
 })
+
+test('python3 가 없거나 3.11 미만이면 python 으로 부른다', async ($, on) => {
+  const calls: string[][] = []
+  on('command.register', () => ({ value: { command: 'debate-board' } }))
+  on('ui.open', () => ({ value: { isPlaced: true } }))
+  on('process.run', (_, e) => {
+    calls.push([...e.argv])
+    const exitCode = e.argv[0] === 'python3' ? 1 : 0
+    return { value: { ...RUN, exitCode, stdout: e.argv.includes('-c') ? '' : JSON.stringify(BOARD) } }
+  })
+  on('clock.every', () => ({ value: undefined }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+
+  await $.session.start({ cwd: '/', surface: 'vscode', isInteractive: true })
+  const ui = await $.ui.mount({ ...PANE, surface: 'vscode' })
+  expect(await ui.find({ type: 'Text', text: /판정 대기\s+1/ })).toBeDefined()
+  const board = calls.filter(a => a.includes('board'))
+  expect(board.length).toBeGreaterThan(0)
+  expect(board.every(a => a[0] === 'python')).toBe(true)
+  await ui.unmount()
+})

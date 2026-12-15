@@ -90,8 +90,24 @@ function stageFor(b: DebateBoard): StageInput {
 
 let helper = 'C:/dev/debate-relay/hooks/debate.py' // session.start 에서 설정 home 또는 자기 사본으로 다시 정한다
 
+// Mac·Linux 는 python3, Windows 는 python (python3 는 스토어 안내용 가짜일 수 있음). 3.11+(tomllib) 인 쪽을 쓴다
+let python: string | null = null
+
+async function pickPython($: EngineInterface): Promise<string> {
+  for (const cmd of ['python3', 'python']) {
+    try {
+      const r = await $.process.run([cmd, '-c', 'import sys; sys.exit(sys.version_info < (3, 11))'], { timeoutMs: 15_000 })
+      if (r.exitCode === 0) return cmd
+    } catch {
+      // 실행 파일 없음
+    }
+  }
+  return 'python' // 둘 다 안 되면 실제 호출의 오류 메시지를 패널에 보인다
+}
+
 async function py($: EngineInterface, args: string[]): Promise<string> {
-  const r = await $.process.run(['python', helper, ...args], { timeoutMs: 90_000 })
+  python ??= await pickPython($)
+  const r = await $.process.run([python, helper, ...args], { timeoutMs: 90_000 })
   if (r.exitCode !== 0) throw new Error((r.stderr || r.stdout).trim().slice(0, 400) || `exit ${r.exitCode}`)
   return r.stdout
 }

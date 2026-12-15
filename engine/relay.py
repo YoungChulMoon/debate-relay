@@ -12,6 +12,7 @@ import datetime as dt
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import threading
@@ -60,9 +61,18 @@ def load_config(path: Path) -> dict:
     # 메모장 등이 붙이는 BOM 허용
     cfg = tomllib.loads(path.read_text(encoding="utf-8-sig"))
     for key in ("claude", "gemini"):
-        cfg[key]["cmd"] = os.path.normpath(os.path.expandvars(cfg[key]["cmd"]))
-    cfg["workdir"] = os.path.normpath(os.path.expandvars(cfg["workdir"]))
+        cmd = cfg[key].get("cmd") or default_cmd(key)
+        cfg[key]["cmd"] = os.path.normpath(os.path.expanduser(os.path.expandvars(cmd)))
+    cfg["workdir"] = os.path.normpath(os.path.expanduser(os.path.expandvars(cfg["workdir"])))
     return cfg
+
+
+def default_cmd(key: str, windows: bool = os.name == "nt") -> str:
+    """config 의 cmd 가 비었을 때. Windows 는 PATH 의 claude 가 데스크톱 앱이라 npm 경로를 고정한다."""
+    if windows:
+        return {"claude": "%APPDATA%/npm/claude.cmd", "gemini": "%LOCALAPPDATA%/agy/bin/agy.exe"}[key]
+    name = {"claude": "claude", "gemini": "agy"}[key]
+    return shutil.which(name) or name
 
 
 class State:

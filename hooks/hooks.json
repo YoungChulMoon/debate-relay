@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python \"${CLAUDE_PLUGIN_ROOT}/hooks/debate.py\" hook",
+            "command": "P=python3; \"$P\" -c \"import sys; sys.exit(sys.version_info < (3, 11))\" 2>/dev/null || P=python; \"$P\" \"${CLAUDE_PLUGIN_ROOT}/hooks/debate.py\" hook",
             "timeout": 15
           }
         ]

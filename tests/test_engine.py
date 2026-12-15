@@ -181,3 +181,15 @@ class StateLockTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DefaultCmdTest(unittest.TestCase):
+    def test_windows_uses_fixed_paths(self):
+        self.assertEqual(relay.default_cmd("claude", windows=True), "%APPDATA%/npm/claude.cmd")
+        self.assertTrue(relay.default_cmd("gemini", windows=True).endswith("agy.exe"))
+
+    def test_posix_looks_up_path(self):
+        with mock.patch.object(relay.shutil, "which", lambda n: f"/opt/bin/{n}"):
+            self.assertEqual(relay.default_cmd("gemini", windows=False), "/opt/bin/agy")
+        with mock.patch.object(relay.shutil, "which", lambda n: None):
+            self.assertEqual(relay.default_cmd("claude", windows=False), "claude")
