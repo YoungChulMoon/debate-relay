@@ -1,0 +1,23 @@
+# debate-relay 설정
+repo = "owner/repo"            # 토론할 GitHub 저장소
+workdir = "C:/dev/your-repo"   # 그 저장소의 로컬 사본. 모델이 근거 자료로 읽는다(읽기 전용)
+poll_seconds = 20      # GitHub 확인 간격(초). LLM 토큰은 쓰지 않음
+max_rounds = 2         # 1 독립 의견 → 2 교차 반박 → 결론 정리 → 사람 판정 (3라운드는 debate:more 라벨)
+sync_repo = true       # 라운드마다 workdir 저장소를 git pull --ff-only
+human = "사람"         # 프롬프트에서 최종 결정권자를 부르는 이름
+
+[claude]
+# Claude Code CLI. PATH의 claude는 데스크톱 앱 실행 파일과 겹칠 수 있어 npm 경로를 고정
+cmd = "%APPDATA%/npm/claude.cmd"
+model = ""             # 빈 값 = 기본 모델
+# plan: 읽기 전용 / strict-mcp-config: 개인 MCP 서버를 띄우지 않음 (속도·토큰 절약)
+args = ["--permission-mode", "plan", "--strict-mcp-config"]
+timeout = 900
+
+[gemini]
+# Antigravity CLI (Google AI Pro 구독 로그인)
+cmd = "%LOCALAPPDATA%/agy/bin/agy.exe"
+model = "gemini-4-neon-high"
+args = ["--mode", "plan"]   # 읽기 전용
+timeout = 900
+min_gap_seconds = 20        # agy 연속 호출 최소 간격 (빠른 반복 금지)

@@ -1,0 +1,14 @@
+{
+  "name": "debate-board",
+  "version": "0.1.0",
+  "description": "debate-relay 토론 보드 패널: 이슈 목록·요약·전체 본문·미결정 사항",
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "home": {
+      "type": "string",
+      "title": "debate-relay 폴더",
+      "description": "엔진 폴더(config.toml, hooks/debate.py가 있는 곳). 비우면 이 패널이 든 사본을 쓴다",
+      "default": ""
+    }
+  }
+}

@@ -1,0 +1,9 @@
+runs/
+state.json
+state.tmp
+__pycache__/
+*.log
+mods/*/.claude-plugin/types/
+config.toml
+HANDOFF.md
+CLAUDE.local.md

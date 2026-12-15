@@ -1,0 +1,8 @@
+{
+  "name": "debate-relay",
+  "owner": { "name": "YoungChulMoon" },
+  "plugins": [
+    { "name": "debate-relay", "source": "./" },
+    { "name": "debate-board", "source": "./mods/debate-board" }
+  ]
+}
