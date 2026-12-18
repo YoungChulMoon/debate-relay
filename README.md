@@ -29,20 +29,20 @@ GitHub 이슈를 토론장으로 삼아 **Claude(Claude Code 구독)와 Gemini(A
 
 라운드 사이에 사람이 단 댓글은 다음 라운드 프롬프트에 `[<human> 코멘트]`로 들어간다(`human`은 `config.toml` 설정, 기본 「사람」).
 
-## 처음 설치 (Windows)
+## 처음 설치 (Windows · Mac)
 
 필요한 것:
-- Python 3.11 이상 (표준 라이브러리만 씀)
+- Python 3.11 이상 (표준 라이브러리만 씀). Mac 기본 `python3`(Xcode 도구)는 3.9라서 `brew install python` 등으로 3.11+를 깔아야 한다
 - [GitHub CLI](https://cli.github.com/) `gh` — `gh auth login`으로 토론할 저장소에 이슈·라벨 쓰기 권한
-- [Claude Code](https://claude.com/claude-code) CLI (npm 설치, `%APPDATA%/npm/claude.cmd`) — 구독 로그인
-- Gemini: Antigravity CLI `agy` (`%LOCALAPPDATA%/agy/bin/agy.exe`) — **각자 자기 Google 구독으로 로그인**. 남의 계정으로 대신 돌려 주지 않는다(아래 「약관 메모」)
+- [Claude Code](https://claude.com/claude-code) CLI — 구독 로그인. Windows는 npm 설치본(`%APPDATA%/npm/claude.cmd`), Mac은 PATH의 `claude`를 쓴다
+- Gemini: Antigravity CLI `agy` (Windows `%LOCALAPPDATA%/agy/bin/agy.exe`, Mac은 PATH의 `agy`) — **각자 자기 Google 구독으로 로그인**. 남의 계정으로 대신 돌려 주지 않는다(아래 「약관 메모」)
 - 토론할 GitHub 저장소와 그 로컬 사본(`workdir`). 기획 문서는 `docs/`, 결정 기록은 `docs/decisions/`에 두면 모델이 근거로 읽는다
 
 순서:
-1. `git clone https://github.com/YoungChulMoon/debate-relay C:\dev\debate-relay`
-2. `config.example.toml`을 `config.toml`로 복사해 `repo`, `workdir`를 채운다. 결정권자 호칭을 바꾸려면 `human`.
-3. 점검: `.\run.ps1 --once --dry-run` (GitHub에 쓰지 않고 모델도 부르지 않음)
-4. 상시 실행: `.\run.ps1`. 라벨은 처음 돌 때 만든다.
+1. `git clone https://github.com/YoungChulMoon/debate-relay` (Windows 예: `C:\dev\debate-relay`, Mac 예: `~/dev/debate-relay`)
+2. `config.example.toml`을 `config.toml`로 복사해 `repo`, `workdir`를 채운다. 결정권자 호칭을 바꾸려면 `human`. `claude`·`agy`가 다른 곳에 있으면 `[claude]`·`[gemini]`의 `cmd`에 경로를 적는다(비우면 위 기본값).
+3. 점검: Windows `.\run.ps1 --once --dry-run`, Mac `./run.sh --once --dry-run` (GitHub에 쓰지 않고 모델도 부르지 않음. 단 이미 `debate:rN` 라벨이 붙은 이슈가 있으면 모델을 부른다)
+4. 상시 실행: Windows `.\run.ps1`, Mac `./run.sh`. 라벨은 처음 돌 때 만든다.
 5. 토론 저장소에 이슈를 만들고 `debate` 라벨을 붙이면 20초 안에 1라운드가 시작된다.
 6. (선택) 아래 Claude Code 플러그인과 토론 보드 패널 설치.
 
@@ -54,8 +54,12 @@ GitHub 이슈를 토론장으로 삼아 **Claude(Claude Code 구독)와 Gemini(A
 .\run.ps1 --once --dry-run   # 점검: GitHub에 쓰지 않고 한 번만
 .\run.ps1                    # 상시 실행
 ```
+```sh
+./run.sh --once --dry-run    # Mac·Linux
+./run.sh
+```
 
-로그인 시 자동 실행(작업 스케줄러 등록, 1회):
+Windows 로그인 시 자동 실행(작업 스케줄러 등록, 1회):
 ```powershell
 $a = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-NoProfile -WindowStyle Minimized -File `"$PWD\run.ps1`""
 $t = New-ScheduledTaskTrigger -AtLogOn
@@ -68,6 +72,11 @@ GitHub 이슈/라벨과 `state.json`만 다룬다(`agy`·`claude -p` 호출 없�
 ```powershell
 & "$env:APPDATA\npm\claude.cmd" plugin marketplace add <이 저장소 사본 경로>
 & "$env:APPDATA\npm\claude.cmd" plugin install debate-relay@debate-relay
+```
+```sh
+# Mac
+claude plugin marketplace add ~/dev/debate-relay
+claude plugin install debate-relay@debate-relay
 ```
 설치본은 이 폴더를 직접 읽는다(`claude plugin list`의 `Read from`). 고친 뒤에는 새 세션 또는 `/reload-plugins`.
 명령 이름은 `/debate-relay:debate`다.
@@ -90,6 +99,9 @@ Claude Code 채팅 옆 패널: 토론 목록(판정 대기·진행 중·토론 �
 ```powershell
 & "$env:APPDATA\npm\claude.cmd" plugin install debate-board@debate-relay
 ```
+```sh
+claude plugin install debate-board@debate-relay   # Mac
+```
 패널을 닫았으면 `/debate-board`. 엔진 위치는 플러그인 설정 `home`이 비어 있으면 패널이 든 사본을 쓴다.
 
 ## 다른 프로젝트에서 쓰기 (단독 사용)
@@ -107,7 +119,8 @@ Claude Code 채팅 옆 패널: 토론 목록(판정 대기·진행 중·토론 �
    & $cl plugin install debate-relay@debate-relay-<프로젝트> --scope local
    & $cl plugin install debate-board@debate-relay-<프로젝트> --scope local
    ```
-5. 엔진은 그 사본 폴더에서 직접 띄운다: `C:\dev\<프로젝트>-debate\run.ps1`. 라벨은 엔진이 처음 돌 때 만든다.
+   Mac은 `$cl` 대신 `claude`, 경로는 `~/dev/<프로젝트>-debate`.
+5. 엔진은 그 사본 폴더에서 직접 띄운다: `run.ps1`(Windows) 또는 `run.sh`(Mac). 라벨은 엔진이 처음 돌 때 만든다.
 
 사용자(`user`) 범위로 설치한 사본이 있으면 모든 프로젝트에서 판정 대기 알림과 명령이 뜨고 명령 이름이 겹친다. 사본마다 `local` 범위로 옮긴다.
 

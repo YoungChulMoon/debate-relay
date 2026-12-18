@@ -1,12 +1,12 @@
 ---
 description: Claude·Gemini 기획 토론 — new "제목" | status | read N | push N "의견" | stop N
 argument-hint: new "제목" | status | read N | push N "의견" | stop N
-allowed-tools: Bash(python:*), Bash(gh issue view:*), Bash(gh issue list:*)
+allowed-tools: Bash(python:*), Bash(python3:*), Bash(gh issue view:*), Bash(gh issue list:*)
 ---
 
 debate-relay 토론을 다룬다. 인자: `$ARGUMENTS`
 
-도우미: `python "${CLAUDE_PLUGIN_ROOT}/hooks/debate.py"` (아래에서 `HELPER`).
+도우미: `python3 "${CLAUDE_PLUGIN_ROOT}/hooks/debate.py"` (아래에서 `HELPER`). Windows이거나 `python3`가 없거나 3.11 미만이면 `python`으로 부른다.
 대상 저장소는 엔진 설정(`${CLAUDE_PLUGIN_ROOT}/config.toml`, `DEBATE_RELAY_HOME`이 있으면 그 폴더)의 `repo`다. 모르면 그 파일을 읽어 확인한다.
 
 **금지**: `agy`·`claude -p`·엔진(`run.ps1`, `relay.py`) 실행. GitHub 이슈/라벨만 다룬다. `[Claude …]` 머리말 의견 댓글을 직접 달지 않는다(엔진과 겹친다).
