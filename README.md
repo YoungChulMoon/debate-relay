@@ -40,11 +40,16 @@ GitHub 이슈를 토론장으로 삼아 **Claude(Claude Code 구독)와 Gemini(A
 
 순서:
 1. `git clone https://github.com/YoungChulMoon/debate-relay` (Windows 예: `C:\dev\debate-relay`, Mac 예: `~/dev/debate-relay`)
-2. `config.example.toml`을 `config.toml`로 복사해 `repo`, `workdir`를 채운다. 결정권자 호칭을 바꾸려면 `human`. `claude`·`agy`가 다른 곳에 있으면 `[claude]`·`[gemini]`의 `cmd`에 경로를 적는다(비우면 위 기본값).
+2. 그 폴더에서 설치 도우미 실행: Windows `python install.py`, Mac `python3 install.py`
+   - 필요한 도구와 `gh` 로그인을 점검하고 빠진 것을 알려 준다(로그인은 직접 해야 한다)
+   - `config.toml`이 없으면 토론할 저장소(`owner/repo`)와 로컬 사본 경로를 물어 만든다
+   - Claude Code 플러그인(`/debate` 명령, 토론 보드 패널)을 설치한다. 건너뛰려면 `--no-plugins`, 범위는 `--scope user|project|local`
+   - 빠진 게 있으면 해결한 뒤 다시 실행하면 된다(된 단계는 건너뜀)
 3. 점검: Windows `.\run.ps1 --once --dry-run`, Mac `./run.sh --once --dry-run` (GitHub에 쓰지 않고 모델도 부르지 않음. 단 이미 `debate:rN` 라벨이 붙은 이슈가 있으면 모델을 부른다)
 4. 상시 실행: Windows `.\run.ps1`, Mac `./run.sh`. 라벨은 처음 돌 때 만든다.
 5. 토론 저장소에 이슈를 만들고 `debate` 라벨을 붙이면 20초 안에 1라운드가 시작된다.
-6. (선택) 아래 Claude Code 플러그인과 토론 보드 패널 설치.
+
+손으로 설정하려면 `config.example.toml`을 `config.toml`로 복사해 `repo`, `workdir`를 채우고 아래 「Claude Code 플러그인」 명령을 따른다. 결정권자 호칭은 `human`, `claude`·`agy`가 다른 곳에 있으면 `[claude]`·`[gemini]`의 `cmd`.
 
 여러 프로젝트에서 쓰려면 「다른 프로젝트에서 쓰기」를 따른다.
 
@@ -132,6 +137,7 @@ claude plugin install debate-board@debate-relay   # Mac
 - `runs/`: 라운드별 프롬프트와 원본 응답 로그
 - `.claude-plugin/`, `commands/`, `hooks/`: Claude Code 플러그인 (`hooks/debate.py`가 도우미)
 - `mods/debate-board/`: 토론 보드 패널 mod (테스트: `claude plugin test mods/debate-board`)
+- `install.py`: 설치 도우미 (점검·config 생성·플러그인 설치)
 - `tests/`: `python -m unittest discover tests`
 
 ## state.json 구조 (대시보드용)
